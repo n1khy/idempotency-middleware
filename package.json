@@ -36,16 +36,16 @@
   },
   "homepage": "https://lunarparadox.com",
   "funding": {
-    "url": "https://github.com/nff747"
+    "url": "https://github.com/n1khy"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nff747/idempotency-middleware.git"
+    "url": "git+https://github.com/n1khy/idempotency-middleware.git"
   },
   "directories": {
     "test": "tests"
   },
   "bugs": {
-    "url": "https://github.com/nff747/idempotency-middleware/issues"
+    "url": "https://github.com/n1khy/idempotency-middleware/issues"
   }
 }
