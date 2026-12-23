@@ -1,5 +1,5 @@
 {
-  "name": "idempotency-middleware",
+  "name": "@n1khy/idempotency-middleware",
   "version": "2.0.0-alpha.0",
   "description": "Experimental request idempotency middleware for Hono and Express",
   "main": "dist/index.js",
