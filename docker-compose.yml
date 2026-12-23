@@ -1,6 +1,0 @@
-services:
-  idempotency-middleware:
-    build: .
-    container_name: idempotency-middleware-dev
-    volumes:
-      - .:/app

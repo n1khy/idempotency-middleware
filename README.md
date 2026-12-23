@@ -1,43 +1,62 @@
-# Idempotency Middleware
+# @n1khy/idempotency-middleware
 
-[![Lunar Paradox](https://img.shields.io/badge/Organization-Lunar_Paradox-0a0e1a?style=for-the-badge&logo=probot&logoColor=d7b886)](https://lunarparadox.com)
+Experimental TypeScript request idempotency middleware for Express and Hono.
 
-Experimental TypeScript middleware for Hono and Express. **Do not use it for payments, sensitive multi-tenant data, or other production-critical operations in its current form.** Keyed requests require an application-provided authenticated scope; route, method and body participate in isolation and conflict detection. This is a breaking change from earlier versions. In-memory locking is process-local; the Redis adapter needs ownership-safe locking and failure recovery before it can provide reliable distributed guarantees. Successful response delivery and cache persistence are also not transactional. Response replay is currently intended for text, not arbitrary binary streams. No exactly-once guarantee is provided.
+> **Experimental (`alpha`)**: Do not use for payments, sensitive multi-tenant data, or production-critical operations in its current form. In-memory locking is process-local; `RedisCache` needs ownership-safe locking and failure recovery before it can provide reliable distributed guarantees. Response delivery and cache persistence are not transactional, response replay is intended for text rather than arbitrary binary streams, and no exactly-once guarantee is provided.
 
-## Installation
+## Install
 
 ```bash
-npm install idempotency-middleware
+npm install @n1khy/idempotency-middleware@alpha
 ```
+
+Requires Node.js `>=20`.
 
 ## Usage
 
+Keyed requests require an application-provided `resolveScope` returning a verified identity or tenant string from your authentication layer (never a caller-supplied header). The cache key hashes `[scope, method, url, idempotencyKey]`, and request body hashes are checked to detect conflicting payload reuse.
+
 ### Express
+
 ```ts
 import express from 'express';
-import { expressIdempotency } from 'idempotency-middleware';
+import { expressIdempotency } from '@n1khy/idempotency-middleware';
 
 const app = express();
 app.use(express.json());
-// Run authentication first. resolveScope must return a verified identity or
-// tenant from your authentication layer, never a caller-supplied header.
-app.use(expressIdempotency({ resolveScope: req => req.authenticatedPrincipalId }));
+// Run authentication middleware first.
+app.use(
+  expressIdempotency({
+    resolveScope: (req) => req.authenticatedPrincipalId,
+  })
+);
 ```
 
 ### Hono
+
 ```ts
 import { Hono } from 'hono';
-import { honoIdempotency } from 'idempotency-middleware';
+import { honoIdempotency } from '@n1khy/idempotency-middleware';
 
 const app = new Hono();
-// Run your authentication middleware first and populate the trusted context.
-app.use('*', honoIdempotency({ resolveScope: c => c.get('authenticatedPrincipalId') }));
+// Run authentication middleware first and populate trusted context.
+app.use(
+  '*',
+  honoIdempotency({
+    resolveScope: (c) => c.get('authenticatedPrincipalId'),
+  })
+);
 ```
+
+## Exported API
+
+- Middleware: `expressIdempotency` (alias: `expressIdempotencyMiddleware`), `honoIdempotency` (alias: `honoIdempotencyMiddleware`)
+- Core manager & locking: `IdempotencyManager`, `InFlightLock`
+- Cache adapters: `MemoryCache` (alias: `MemoryStorageAdapter`), `RedisCache`
+- Types: `IdempotencyOptions`, `IdempotencyRecord`, `ICache`, `RedisClientLike`, `ProblemDetails`
+- Errors: `IdempotencyError`, `IdempotencyKeyConflictError`, `IdempotencyKeyLockedError`, `MissingIdempotencyKeyError`
+- Utilities: `sanitizeKey`, `generateIdempotencyKey`, `canonicalizeJson`, `hashPayload`
 
 ## License
 
-This project is licensed under the [Apache-2.0 License](LICENSE).
-
----
-
-*A component of the [Lunar Paradox](https://lunarparadox.com) applied systems & graphics laboratory. Engineered by n1khy.*
+[Apache-2.0](LICENSE)
